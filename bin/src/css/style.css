@@ -126,6 +126,20 @@ p {
     font-size: .9em;
 }
 
+/* Empty catalog and version lists share the Rune project picker motif. */
+.content-list .empty,
+[data-empty] {
+    padding: 1.25rem;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius);
+    background-color: var(--panel);
+    background-image:
+        radial-gradient(ellipse at 16% 12%, rgba(255, 112, 120, .09), var(--panel) 68%),
+        linear-gradient(to right, rgba(180, 193, 211, .13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 193, 211, .13) 1px, transparent 1px);
+    background-size: auto, 32px 32px, 32px 32px;
+}
+
 .content-id,
 .content-status {
     overflow-wrap: anywhere;
