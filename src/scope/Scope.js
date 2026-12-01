@@ -13,6 +13,10 @@ document.addEventListener("DOMContentLoaded", function() {
     var api = new runeclient.api.Api(config.apiBaseUrl);
     var session = new runeclient.session.Session(window.sessionStorage);
     var editor = root.querySelector("[data-editor]");
+    var content = root.querySelector("[data-content]");
+    var versions = root.querySelector("[data-versions-panel]");
+    var creation = root.querySelector("[data-create-content]");
+    var feedbackTemplate = /** @type {!HTMLTemplateElement} */ (document.querySelector("[data-feedback-template]"));
     var confirmation = new runeclient.view.Confirm((root.querySelector("[data-confirm]")));
     var discard = new runeclient.view.Confirm((root.querySelector("[data-discard]")));
     var changes = new runeclient.view.Changes(root, window, discard);
@@ -22,13 +26,13 @@ document.addEventListener("DOMContentLoaded", function() {
         session,
         new runeclient.view.Login(
             root, 
-            new runeclient.view.Feedback(root.querySelector("[data-login-status]"))
+            runeclient.view.Feedback.mount(root.querySelector('[data-feedback-slot="login"]'), feedbackTemplate)
         ),
         new runeclient.content.Content(
             api,
             new runeclient.view.Content(
-                root.querySelector("[data-content]"),
-                new runeclient.view.Feedback(root.querySelector("[data-content] [data-feedback]"))
+                content,
+                runeclient.view.Feedback.mount(content.querySelector("[data-feedback-slot]"), feedbackTemplate)
             ),
             session,
             confirmation
@@ -40,7 +44,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 editor, 
                 new runeclient.view.Tags(editor.querySelector("[data-tags]")),
                 changes,
-                new runeclient.view.Feedback(editor.querySelector("[data-feedback]"))
+                runeclient.view.Feedback.mount(editor.querySelector("[data-feedback-slot]"), feedbackTemplate)
             ),
             confirmation
         ),
@@ -48,9 +52,9 @@ document.addEventListener("DOMContentLoaded", function() {
             api, 
             session, 
             new runeclient.view.Versions(
-                root.querySelector("[data-versions-panel]"),
+                versions,
                 changes,
-                new runeclient.view.Feedback(root.querySelector("[data-versions-panel] [data-feedback]"))
+                runeclient.view.Feedback.mount(versions.querySelector("[data-feedback-slot]"), feedbackTemplate)
             ),
             confirmation
         ),
@@ -59,9 +63,9 @@ document.addEventListener("DOMContentLoaded", function() {
             api, 
             session, 
             new runeclient.view.Create(
-                root.querySelector("[data-create-content]"),
+                creation,
                 changes,
-                new runeclient.view.Feedback(root.querySelector("[data-create-content] [data-feedback]"))
+                runeclient.view.Feedback.mount(creation.querySelector("[data-feedback-slot]"), feedbackTemplate)
             )
         )
     );

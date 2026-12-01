@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rune Cloud</title>
     <link rel="stylesheet" href="src/css/style.css?v=version-summary-1">
-    <script defer src="src/js/runeclient.js?v=version-summary-1"></script>
+    <script defer src="src/js/runeclient.js?v=feedback-template-1"></script>
 </head>
 <body>
     <main data-app>
@@ -26,11 +26,7 @@
             <div data-content>
                 <div class="content-heading"><h2>Your content</h2><button type="button">Refresh</button></div>
                 <p class="section-description">Prepare games and screensavers for the Rune OS library. Active versions are the ones Rune OS downloads when it syncs.</p>
-                <div data-feedback class="feedback" role="status" aria-live="polite" hidden>
-                <strong data-feedback-title hidden></strong>
-                <p data-feedback-message></p>
-                <details data-feedback-details hidden><summary>Technical details</summary><code data-feedback-code></code></details>
-            </div>
+                <div data-feedback-slot hidden></div>
                 <div class="content-heading"><h3 id="games-title">Games</h3><button type="button" class="primary" data-new-content="games">New game</button></div>
                 <p id="games-description" class="section-description">Games that players can launch from the Rune OS game selector.</p>
                 <ul data-games class="content-list" aria-labelledby="games-title" aria-describedby="games-description"></ul>
@@ -42,11 +38,7 @@
         </section>
         <section data-module="create" data-create-content hidden>
             <div class="content-heading"><h2>New content</h2><button type="button" data-close>Back to content</button></div>
-            <div data-feedback class="feedback" role="status" aria-live="polite" hidden>
-                <strong data-feedback-title hidden></strong>
-                <p data-feedback-message></p>
-                <details data-feedback-details hidden><summary>Technical details</summary><code data-feedback-code></code></details>
-            </div>
+            <div data-feedback-slot hidden></div>
             <form data-changes>
                 <p data-unsaved class="unsaved" role="status" hidden>Unsaved changes</p>
                 <fieldset>
@@ -74,11 +66,7 @@
         <section data-module="editor" data-editor hidden>
             <div class="content-heading"><h2>Edit game</h2><button type="button" data-close>Back to content</button></div>
             <p data-game-id class="content-id"></p>
-            <div data-feedback class="feedback" role="status" aria-live="polite" hidden>
-                <strong data-feedback-title hidden></strong>
-                <p data-feedback-message></p>
-                <details data-feedback-details hidden><summary>Technical details</summary><code data-feedback-code></code></details>
-            </div>
+            <div data-feedback-slot hidden></div>
             <form hidden data-changes>
                 <p data-unsaved class="unsaved" role="status" hidden>Unsaved changes</p>
                 <fieldset data-fields>
@@ -115,11 +103,7 @@
             <div class="content-heading"><h2>Versions &amp; files</h2><button type="button" data-close>Back to content</button></div>
             <p data-content-id class="content-id"></p>
             <p class="section-description">Create a draft and add its files before publishing it to the Rune OS library.</p>
-            <div data-feedback class="feedback" role="status" aria-live="polite" hidden>
-                <strong data-feedback-title hidden></strong>
-                <p data-feedback-message></p>
-                <details data-feedback-details hidden><summary>Technical details</summary><code data-feedback-code></code></details>
-            </div>
+            <div data-feedback-slot hidden></div>
             <div data-workspace hidden>
                 <form data-create-version data-changes>
                 <p data-unsaved class="unsaved" role="status" hidden>Unsaved changes</p>
@@ -198,11 +182,17 @@
                 <button value="confirm" class="danger">Discard changes</button>
             </form>
         </dialog>
-        <div data-login-status class="feedback" role="status" aria-live="polite" hidden>
-                <strong data-feedback-title hidden></strong>
-                <p data-feedback-message></p>
-                <details data-feedback-details hidden><summary>Technical details</summary><code data-feedback-code></code></details>
-            </div>
+        <div data-feedback-slot="login" hidden></div>
     </main>
+    <template data-feedback-template>
+        <div data-feedback class="feedback" role="status" aria-live="polite" hidden>
+            <strong data-feedback-title hidden></strong>
+            <p data-feedback-message></p>
+            <details data-feedback-details hidden>
+                <summary>Technical details</summary>
+                <code data-feedback-code></code>
+            </details>
+        </div>
+    </template>
 </body>
 </html>

@@ -29,6 +29,25 @@ runeclient.view.Feedback = function(root) {
 };
 
 //------------------------------------------------------------------------------
+// Public static methods
+//------------------------------------------------------------------------------
+
+/**
+ * Installs a fresh feedback panel in the supplied module slot.
+ *
+ * @param {?Element} slot Placeholder at the panel's position.
+ * @param {!HTMLTemplateElement} template Shared panel markup.
+ *
+ * @returns {!runeclient.view.Feedback}
+ */
+runeclient.view.Feedback.mount = function(slot, template) {
+    if (!slot || !slot.parentNode) throw new Error("Missing feedback panel slot.");
+    var panel = /** @type {!Element} */ (template.content.firstElementChild.cloneNode(true));
+    slot.parentNode.replaceChild(panel, slot);
+    return new runeclient.view.Feedback(panel);
+};
+
+//------------------------------------------------------------------------------
 // Public prototype methods (API)
 //------------------------------------------------------------------------------
 
