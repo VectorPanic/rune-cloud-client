@@ -3,7 +3,7 @@
 //------------------------------------------------------------------------------
 
 /**
- * Formats version metadata for the selector and the selected version summary.
+ * Formats version metadata for the selector, summary and uploaded file rows.
  *
  * @namespace runeclient.version.Presentation
  */
@@ -27,6 +27,11 @@ runeclient.version.Presentation = {};
  * }}
  */
 runeclient.version.Presentation.Summary;
+
+/**
+ * @typedef {{name: string, role: string, size: string, path: string}}
+ */
+runeclient.version.Presentation.FileRow;
 
 //------------------------------------------------------------------------------
 // Public static methods
@@ -73,6 +78,28 @@ runeclient.version.Presentation.create = function(version, active, kind) {
         title: next.title,
         detail: next.detail
     };
+};
+
+/**
+ * Formats the uploaded file records without changing the catalog metadata.
+ *
+ * @param {!Object|!Array<!Object>} files Loaded version files.
+ * @param {string} kind Content collection.
+ * @returns {!Array<!runeclient.version.Presentation.FileRow>}
+ */
+runeclient.version.Presentation.fileRows = function(files, kind) {
+    var presentation = runeclient.version.Presentation;
+    return Object.keys(files).filter(function(key) {
+        return Boolean(files[key]);
+    }).map(function(key) {
+        var file = files[key];
+        return {
+            name: file.filename || file.path || "Unnamed file",
+            role: presentation.m_fileRole(file, key, kind),
+            size: presentation.m_fileSize(file.size),
+            path: typeof file.path === "string" ? file.path : ""
+        };
+    });
 };
 
 //------------------------------------------------------------------------------
@@ -127,8 +154,59 @@ runeclient.version.Presentation.m_label = function(value) {
 runeclient.version.Presentation.m_hasExecutable = function(files, kind) {
     if (kind === "games") return !!(files.game && files.game.size > 0);
     return Array.isArray(files) && files.some(function(file) {
-        return file && typeof file.path === "string" && /\.js$/i.test(file.path) && file.size > 0;
+        return runeclient.version.Presentation.m_isScreensaverScript(file) && file.size > 0;
     });
+};
+
+/**
+ * Recognizes executable paths in the screensaver file list.
+ *
+ * @param {?Object} file Loaded screensaver file metadata.
+ * @returns {boolean}
+ * @private
+ */
+runeclient.version.Presentation.m_isScreensaverScript = function(file) {
+    return Boolean(file && typeof file.path === "string" && /\.js$/i.test(file.path));
+};
+
+/**
+ * Names a file's role using its catalog key or screensaver path.
+ *
+ * @param {Object} file Loaded file metadata.
+ * @param {string} key File map key or list index.
+ * @param {string} kind Content collection.
+ * @returns {string}
+ * @private
+ */
+runeclient.version.Presentation.m_fileRole = function(file, key, kind) {
+    if (kind === "games") {
+        if (key === "game") return "Game executable";
+        if (key === "icon") return "Cover atlas";
+    }
+    if (kind === "screensavers" && runeclient.version.Presentation.m_isScreensaverScript(file)) {
+        return "Screensaver executable";
+    }
+    return "Release asset";
+};
+
+/**
+ * Formats byte counts with binary units used for larger files.
+ *
+ * @param {*} size Uploaded size in bytes.
+ * @returns {string}
+ * @private
+ */
+runeclient.version.Presentation.m_fileSize = function(size) {
+    if (typeof size !== "number" || !isFinite(size) || size < 0) return "Size unavailable";
+    if (size < 1024) return size + (size === 1 ? " byte" : " bytes");
+    var units = ["KiB", "MiB", "GiB", "TiB"];
+    var unit = 0;
+    var amount = size / 1024;
+    while (amount >= 1024 && unit < units.length - 1) {
+        amount /= 1024;
+        unit++;
+    }
+    return Number(amount.toFixed(1)) + " " + units[unit];
 };
 
 /**

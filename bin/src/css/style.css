@@ -609,6 +609,48 @@ dialog::backdrop {
     color: var(--warning);
 }
 
+.content-list .version-file {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .15rem 1rem;
+    padding: .8rem 1rem;
+}
+
+.version-file-role {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 600;
+}
+
+.version-file-name {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--muted);
+    font-size: .85em;
+}
+
+.version-file-size {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--muted);
+    font-size: .85em;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.version-file-download {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    padding: .35rem .7rem;
+    font-size: .85em;
+}
+
+.version-file:has(.version-file-download) .version-file-size {
+    grid-row: 1;
+}
+
 /* Status panels use the same side accent as Rune OS notices. */
 .next-step,
 .feedback-progress,

@@ -93,7 +93,7 @@ runeclient.version.Versions = function(api, session, view, confirmation) {
  */
 runeclient.version.Versions.prototype.bind = function(close, changed) {
     this.m_view.bind(this.create.bind(this), this.upload.bind(this), close,
-        this.publish.bind(this, changed), this.remove.bind(this, changed));
+        this.publish.bind(this, changed), this.remove.bind(this, changed), this.download.bind(this));
 };
 
 /**
@@ -221,6 +221,39 @@ runeclient.version.Versions.prototype.remove = function(changed) {
             success: "Version deleted.",
             changed: changed
         });
+    });
+};
+
+/**
+ * Downloads one file belonging to the selected version.
+ *
+ * @param {string} path Exact path from the uploaded file list.
+ * @returns {Promise<undefined>}
+ */
+runeclient.version.Versions.prototype.download = function(path) {
+    var version = this.m_view.selected();
+    if (!this.m_path || this.m_pending || !version) return Promise.resolve();
+
+    var segments = path.split("/");
+    if (segments.some(function(segment) { return !segment || segment === "." || segment === ".."; })) return Promise.resolve();
+
+    var resource = this.m_path + "/" + encodeURIComponent(version) + "/files/" + segments.map(encodeURIComponent).join("/");
+    var name = segments[segments.length - 1];
+    var request = this.m_request;
+    var self = this;
+    this.m_pending = true;
+    this.m_view.busy(true);
+    this.m_view.message("Downloading…", "progress");
+    return this.m_api.download(resource, this.m_session.get()).then(function(blob) {
+        if (request !== self.m_request) return;
+        self.m_view.saveFile(blob, name);
+        self.m_view.message("Download started.", "success");
+    }).catch(function(error) {
+        if (request === self.m_request) self.m_view.error(error);
+    }).then(function() {
+        if (request !== self.m_request) return;
+        self.m_pending = false;
+        self.m_view.busy(false);
     });
 };
 

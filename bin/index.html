@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rune Cloud</title>
-    <link rel="stylesheet" href="src/css/style.css?v=metadata-year-1">
-    <script defer src="src/js/runeclient.js?v=metadata-year-1"></script>
+    <link rel="stylesheet" href="src/css/style.css?v=version-download-1">
+    <script defer src="src/js/runeclient.js?v=version-download-1"></script>
 </head>
 <body>
     <main data-app>
@@ -165,8 +165,8 @@
                         <button type="button" class="primary" data-publish>Publish version</button>
                         <button type="button" class="danger" data-delete-version>Delete version</button>
                     </fieldset>
-                    <h3>Uploaded files</h3>
-                    <ul data-files class="content-list"></ul>
+                    <h3 id="version-files-title">Uploaded files</h3>
+                    <ul data-files class="content-list" aria-labelledby="version-files-title"></ul>
                     <p data-locked hidden>This version has been published and its files are locked. Create a new draft to upload changes.</p>
                     <form data-upload data-changes hidden>
                 <p data-unsaved class="unsaved" role="status" hidden>Unsaved changes</p>

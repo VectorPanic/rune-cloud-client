@@ -115,6 +115,26 @@ runeclient.api.Api.prototype.remove = function(path, token) {
     return this.m_request("DELETE", path, token);
 };
 
+/**
+ * Downloads an owned version file using the current developer credentials.
+ *
+ * @param {string} path Relative file endpoint.
+ * @param {string} token Developer bearer token.
+ * @returns {Promise<!Blob>} File bytes.
+ */
+runeclient.api.Api.prototype.download = function(path, token) {
+    var self = this;
+    var request = this.m_options("GET", token);
+    request.headers.Accept = "application/octet-stream";
+    request.redirect = "error";
+    return this.m_fetch(path, request).then(function(response) {
+        if (response.ok) return response.blob();
+        return self.m_response(response).then(function() {
+            throw self.m_failure("http_error", response.status);
+        });
+    });
+};
+
 //------------------------------------------------------------------------------
 // Private prototype methods
 //------------------------------------------------------------------------------
@@ -131,12 +151,7 @@ runeclient.api.Api.prototype.remove = function(path, token) {
  * @private
  */
 runeclient.api.Api.prototype.m_request = function(method, path, token, data) {
-    var options = {
-        method: method,
-        headers: {"Authorization": "Bearer " + token, "Accept": "application/json"},
-        cache: "no-store",
-        credentials: "omit"
-    };
+    var options = this.m_options(method, token);
     
     if (typeof FormData !== "undefined" && data instanceof FormData) {
         options.body = data;
@@ -145,8 +160,37 @@ runeclient.api.Api.prototype.m_request = function(method, path, token, data) {
         options.body = JSON.stringify(data);
     }
     
+    return this.m_fetch(path, options).then(this.m_response.bind(this));
+};
+
+/**
+ * Creates the shared authenticated request settings.
+ *
+ * @param {string} method HTTP method.
+ * @param {string} token Developer bearer token.
+ * @returns {!Object}
+ * @private
+ */
+runeclient.api.Api.prototype.m_options = function(method, token) {
+    return {
+        method: method,
+        headers: {"Authorization": "Bearer " + token, "Accept": "application/json"},
+        cache: "no-store",
+        credentials: "omit"
+    };
+};
+
+/**
+ * Sends an API request and normalizes transport failures.
+ *
+ * @param {string} path Relative API resource path.
+ * @param {!Object} options Request settings.
+ * @returns {Promise<Response>}
+ * @private
+ */
+runeclient.api.Api.prototype.m_fetch = function(path, options) {
     var self = this;
-    return fetch(this.m_baseUrl + path, options).then(this.m_response.bind(this), function() {
+    return fetch(this.m_baseUrl + path, options).catch(function() {
         throw self.m_failure("network_error", 0);
     });
 };

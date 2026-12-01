@@ -76,10 +76,11 @@ runeclient.view.Versions = function(root, changes, feedback) {
  * @param {function(): *} close Ends the panel session.
  * @param {function(): *} publish Publishes or reactivates the selected version.
  * @param {function(): *} remove Permanently deletes the selected version.
+ * @param {function(string): *} download Downloads an uploaded file.
  *
  * @returns {undefined}
  */
-runeclient.view.Versions.prototype.bind = function(create, upload, close, publish, remove) {
+runeclient.view.Versions.prototype.bind = function(create, upload, close, publish, remove, download) {
     this.m_feedback.bind(this.m_root.querySelector("[data-create-version]"));
     this.m_feedback.bind(this.m_root.querySelector("[data-upload]"));
     var self = this;
@@ -100,6 +101,10 @@ runeclient.view.Versions.prototype.bind = function(create, upload, close, publis
             "Publish the selected version and discard the unsaved new-version fields or file selections? These changes will not be included in the publication.");
     });
     this.m_root.querySelector("[data-delete-version]").addEventListener("click", remove);
+    this.m_root.querySelector("[data-files]").addEventListener("click", function(event) {
+        var button = event.target.closest("[data-download-file]");
+        if (button && !button.disabled) download(button.getAttribute("data-download-file"));
+    });
 };
 
 /**
@@ -181,6 +186,28 @@ runeclient.view.Versions.prototype.busy = function(value) {
     this.m_root.querySelector("[data-version-actions]").disabled = value;
     this.m_root.querySelector("[data-upload-fields]").disabled = value || !this.m_editable();
     this.m_root.querySelector("[data-workspace]").setAttribute("aria-busy", String(value));
+    Array.prototype.forEach.call(this.m_root.querySelectorAll("[data-download-file]"), function(button) {
+        button.disabled = value;
+    });
+};
+
+/**
+ * Hands received file bytes to the browser's download manager.
+ *
+ * @param {!Blob} blob File bytes.
+ * @param {string} name Download filename.
+ * @returns {undefined}
+ */
+runeclient.view.Versions.prototype.saveFile = function(blob, name) {
+    var link = document.createElement("a");
+    var url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = name;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 };
 
 /**
@@ -284,32 +311,72 @@ runeclient.view.Versions.prototype.m_details = function() {
     this.m_root.setAttribute("data-selected-version", selected);
     this.m_changes.reset(upload);
     this.m_summary(version);
-    this.m_files(version && version.files || {});
+    var files = runeclient.version.Presentation.fileRows(version && version.files || {}, this.m_root.getAttribute("data-kind"));
+    this.m_files(files);
 };
 
 /**
- * Renders the game file map or screensaver file list as text.
+ * Renders uploaded files and their roles in the selected version.
  *
- * @param {!Object|!Array<!Object>} files Uploaded file metadata.
- *
+ * @param {!Array<!runeclient.version.Presentation.FileRow>} files File display data.
  * @returns {undefined}
  * @private
  */
 runeclient.view.Versions.prototype.m_files = function(files) {
     var list = this.m_root.querySelector("[data-files]");
     list.textContent = "";
-    var keys = Object.keys(files);
-    keys.forEach(function(key) {
-        var file = files[key];
-        var row = document.createElement("li");
-        row.textContent = (file.filename || file.path) + " · " + file.size + " bytes";
-        list.appendChild(row);
-    });
-    if (!keys.length) {
+    files.forEach(function(file) {
+        list.appendChild(this.m_fileRow(file));
+    }, this);
+    if (!files.length) {
         var empty = document.createElement("li");
+        empty.className = "empty";
         empty.textContent = "No files uploaded yet.";
         list.appendChild(empty);
     }
+};
+
+/**
+ * Builds a file row from plain text labels.
+ *
+ * @param {!runeclient.version.Presentation.FileRow} file File display data.
+ * @returns {!Element}
+ * @private
+ */
+runeclient.view.Versions.prototype.m_fileRow = function(file) {
+    var row = document.createElement("li");
+    var role = document.createElement("span");
+    var name = document.createElement("span");
+    var size = document.createElement("span");
+    row.className = "version-file";
+    role.className = "version-file-role";
+    name.className = "version-file-name";
+    size.className = "version-file-size";
+    role.textContent = file.role;
+    name.textContent = file.name;
+    size.textContent = file.size;
+    row.appendChild(role);
+    row.appendChild(name);
+    row.appendChild(size);
+    if (file.path) row.appendChild(this.m_downloadButton(file));
+    return row;
+};
+
+/**
+ * Creates the download action for a registered release path.
+ *
+ * @param {!runeclient.version.Presentation.FileRow} file File display data.
+ * @returns {!Element}
+ * @private
+ */
+runeclient.view.Versions.prototype.m_downloadButton = function(file) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "version-file-download";
+    button.textContent = "Download";
+    button.setAttribute("aria-label", "Download " + file.name);
+    button.setAttribute("data-download-file", file.path);
+    return button;
 };
 
 /**
