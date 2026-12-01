@@ -89,7 +89,7 @@ runeclient.view.Content.prototype.clear = function() {
  * @returns {undefined}
  */
 runeclient.view.Content.prototype.message = function(text, busy) {
-    this.m_feedback.message(text);
+    this.m_feedback.message(text, busy ? "progress" : undefined);
     this.m_root.querySelector("button").disabled = !!busy;
     this.m_root.setAttribute("aria-busy", String(!!busy));
 };

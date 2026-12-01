@@ -16,6 +16,7 @@
     --text: #ffffff;
     --muted: #b4c1d3;
     --accent: #ff7078;
+    --success: #91e3c3;
     --border: #63758f;
     --divider: #35465e;
     --focus: #ffffff;
@@ -526,9 +527,9 @@ dialog::backdrop {
 }
 
 .status-active {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: rgba(255, 112, 120, .1);
+    color: var(--success);
+    border-color: var(--success);
+    background: rgba(145, 227, 195, .1);
 }
 
 .status-published {
@@ -551,8 +552,11 @@ dialog::backdrop {
     color: #ffda9a;
 }
 
-/* Selected-version guidance distinguishes missing uploads from file readiness. */
-.next-step {
+/* Status panels use the same side accent as Rune OS notices. */
+.next-step,
+.feedback-progress,
+.feedback-success,
+.feedback-error {
     padding: 1rem 1.25rem;
     margin: 1rem 0;
     background: var(--surface);
@@ -571,14 +575,17 @@ dialog::backdrop {
     font-size: .9em;
 }
 
-.next-ready,
-.next-active {
+.feedback-progress {
     border-inline-start-color: var(--accent);
 }
 
-.next-ready strong,
+.feedback-success,
+.next-active {
+    border-inline-start-color: var(--success);
+}
+
 .next-active strong {
-    color: var(--accent);
+    color: var(--success);
 }
 
 /* Every module uses the same accessible error and status presentation. */
@@ -592,10 +599,7 @@ dialog::backdrop {
 }
 
 .feedback-error {
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--danger);
-    border-inline-start-width: 4px;
-    border-radius: var(--radius);
+    border-inline-start-color: var(--danger);
     background: var(--danger-surface);
     color: var(--text);
 }

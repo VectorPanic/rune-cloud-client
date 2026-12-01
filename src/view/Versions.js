@@ -119,7 +119,7 @@ runeclient.view.Versions.prototype.open = function(kind, id) {
     this.m_root.querySelector("[data-screensaver-file]").hidden = kind === "games";
     this.m_root.querySelector("[data-workspace]").hidden = true;
     this.m_changes.reset(this.m_root.querySelector("[data-create-version]"));
-    this.message("Loading versions…");
+    this.message("Loading versions…", "progress");
 };
 
 /**
@@ -187,11 +187,12 @@ runeclient.view.Versions.prototype.busy = function(value) {
  * Displays request progress or an actionable API error.
  *
  * @param {string} text Status text.
+ * @param {string} [status] Operation status, if applicable.
  *
  * @returns {undefined}
  */
-runeclient.view.Versions.prototype.message = function(text) {
-    this.m_feedback.message(text);
+runeclient.view.Versions.prototype.message = function(text, status) {
+    this.m_feedback.message(text, status);
 };
 
 /**

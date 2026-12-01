@@ -120,11 +120,12 @@ runeclient.view.Create.prototype.busy = function(value) {
  * Displays request progress or validation feedback.
  *
  * @param {string} text Status text.
+ * @param {string} [status] Operation status, if applicable.
  *
  * @returns {undefined}
  */
-runeclient.view.Create.prototype.message = function(text) {
-    this.m_feedback.message(text);
+runeclient.view.Create.prototype.message = function(text, status) {
+    this.m_feedback.message(text, status);
 };
 
 /**

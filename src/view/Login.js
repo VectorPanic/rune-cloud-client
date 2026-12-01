@@ -77,11 +77,12 @@ runeclient.view.Login.prototype.busy = function(value) {
  * Displays a status message through the live region.
  *
  * @param {string} text Status text, or an empty string to clear it.
+ * @param {string} [status] Operation status, if applicable.
  *
  * @returns {undefined}
  */
-runeclient.view.Login.prototype.message = function(text) {
-    this.m_feedback.message(text);
+runeclient.view.Login.prototype.message = function(text, status) {
+    this.m_feedback.message(text, status);
 };
 
 /**

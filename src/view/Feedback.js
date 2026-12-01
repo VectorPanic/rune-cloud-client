@@ -12,7 +12,7 @@
  * @class
  * @classdesc
  *
- * Presents neutral status and accessible errors consistently across all modules.
+ * Presents operation status and accessible errors across modules.
  */
 runeclient.view.Feedback = function(root) {
     //--------------------------------------------------------------------------
@@ -36,12 +36,14 @@ runeclient.view.Feedback = function(root) {
  * Displays ordinary progress or success feedback, clearing an earlier error.
  *
  * @param {string} text Status text, or empty to hide the region.
+ * @param {string} [status] Progress or success, if applicable.
  *
  * @returns {undefined}
  */
-runeclient.view.Feedback.prototype.message = function(text) {
+runeclient.view.Feedback.prototype.message = function(text, status) {
     this.m_root.hidden = !text;
-    this.m_root.className = "feedback";
+    this.m_root.className = text && (status === "progress" || status === "success") ?
+        "feedback feedback-" + status : "feedback";
     this.m_root.setAttribute("role", "status");
     this.m_root.setAttribute("aria-live", "polite");
     this.m_root.querySelector("[data-feedback-title]").hidden = true;

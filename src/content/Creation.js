@@ -135,7 +135,7 @@ runeclient.content.Creation.prototype.save = function(created) {
     var self = this;
     this.m_pending = true;
     this.m_view.busy(true);
-    this.m_view.message("Creating…");
+    this.m_view.message("Creating…", "progress");
     return this.m_api.post(kind, this.m_session.get(), data).then(function() {
         if (request !== self.m_request) return;
         self.m_view.saved();

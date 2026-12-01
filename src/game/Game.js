@@ -157,11 +157,11 @@ runeclient.game.Game.prototype.save = function(saved) {
     var request = this.m_request;
     this.m_pending = true;
     this.m_view.busy(true);
-    this.m_view.message("Saving…");
+    this.m_view.message("Saving…", "progress");
     return this.m_api.put("games/" + encodeURIComponent(this.m_id), this.m_session.get(), data).then(function() {
         if (request !== self.m_request) return;
         self.m_view.saved();
-        self.m_view.message("Saved. Publish a version to update the live library.");
+        self.m_view.message("Saved. Publish a version to update the live library.", "success");
         saved();
     }).catch(function(error) {
         if (request === self.m_request) self.m_view.error(error);
@@ -188,9 +188,9 @@ runeclient.game.Game.prototype.clearHighscores = function() {
         if (!confirmed || request !== self.m_request || self.m_pending) return;
         self.m_pending = true;
         self.m_view.busy(true);
-        self.m_view.message("Clearing global highscores…");
+        self.m_view.message("Clearing global highscores…", "progress");
         return self.m_api.remove("games/" + encodeURIComponent(id) + "/highscores", self.m_session.get()).then(function() {
-            if (request === self.m_request) self.m_view.message("Global highscores cleared.");
+            if (request === self.m_request) self.m_view.message("Global highscores cleared.", "success");
         }).catch(function(error) {
             if (request === self.m_request) self.m_view.error(error);
         }).then(function() {

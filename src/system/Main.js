@@ -132,7 +132,7 @@ runeclient.system.Main.prototype.login = function(token) {
         return Promise.resolve();
     }
     this.m_view.busy(true);
-    this.m_view.message("Verifying token…");
+    this.m_view.message("Verifying token…", "progress");
     return this.m_api.developer(token).then(function(developer) {
         self.m_session.save(token);
         self.m_view.show(developer);

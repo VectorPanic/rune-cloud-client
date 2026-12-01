@@ -94,7 +94,7 @@ runeclient.view.Game.prototype.open = function(id) {
     this.m_root.hidden = false;
     this.m_root.querySelector("[data-game-id]").textContent = id;
     this.m_root.querySelector("form").hidden = true;
-    this.message("Loading game…");
+    this.message("Loading game…", "progress");
 };
 
 /**
@@ -153,11 +153,12 @@ runeclient.view.Game.prototype.busy = function(value) {
  * Displays loading, validation or persistence feedback.
  *
  * @param {string} text Status message.
+ * @param {string} [status] Operation status, if applicable.
  *
  * @returns {undefined}
  */
-runeclient.view.Game.prototype.message = function(text) {
-    this.m_feedback.message(text);
+runeclient.view.Game.prototype.message = function(text, status) {
+    this.m_feedback.message(text, status);
 };
 
 /**

@@ -273,14 +273,14 @@ runeclient.version.Versions.prototype.m_write = function(command) {
     var committed = false;
     this.m_pending = true;
     this.m_view.busy(true);
-    this.m_view.message(command.progress);
+    this.m_view.message(command.progress, "progress");
     return Promise.resolve().then(command.send).then(function() {
         if (request !== self.m_request) return;
         committed = true;
         if (command.saved) command.saved();
         return self.m_load(request, command.version);
     }).then(function() {
-        if (request === self.m_request) self.m_view.message(command.success);
+        if (request === self.m_request) self.m_view.message(command.success, "success");
     }).catch(function(error) {
         if (request !== self.m_request) return;
         self.m_view.error(error, committed ? "Saved, but the version list could not be refreshed. Close and reopen this panel. " + error.message : undefined);
