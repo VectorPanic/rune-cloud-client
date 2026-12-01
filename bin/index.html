@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rune Cloud</title>
-    <link rel="stylesheet" href="src/css/style.css?v=feedback-states-1">
-    <script defer src="src/js/runeclient.js?v=feedback-states-1"></script>
+    <link rel="stylesheet" href="src/css/style.css?v=version-summary-1">
+    <script defer src="src/js/runeclient.js?v=version-summary-1"></script>
 </head>
 <body>
     <main data-app>
@@ -135,14 +135,25 @@
                 <p data-empty>No versions yet. Create your first draft above.</p>
                 <div data-selection hidden>
                     <label>Version <select data-version></select></label>
-                    <div class="badges">
-                        <span data-version-status hidden></span>
-                        <span data-version-stage hidden></span>
-                    </div>
-                    <p data-active-version></p>
-                    <div data-next-step class="next-step" role="status" hidden>
-                        <strong data-next-title></strong>
-                        <p data-next-detail></p>
+                    <div data-version-summary class="next-step" hidden>
+                        <div class="badges">
+                            <span data-version-status></span>
+                            <span data-version-stage hidden></span>
+                        </div>
+                        <dl class="version-facts">
+                            <div>
+                                <dt>Live in Rune OS</dt>
+                                <dd data-active-version></dd>
+                            </div>
+                            <div>
+                                <dt>JavaScript</dt>
+                                <dd data-version-executable></dd>
+                            </div>
+                        </dl>
+                        <div role="status">
+                            <strong data-next-title></strong>
+                            <p data-next-detail></p>
+                        </div>
                     </div>
                     <fieldset data-version-actions>
                         <legend>Publication</legend>

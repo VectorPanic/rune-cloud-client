@@ -575,6 +575,28 @@ dialog::backdrop {
     font-size: .9em;
 }
 
+.version-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 2rem;
+    margin: .85rem 0;
+    font-size: .9em;
+    overflow-wrap: anywhere;
+}
+
+.version-facts div {
+    min-width: 0;
+}
+
+.version-facts dt {
+    color: var(--muted);
+}
+
+.version-facts dd {
+    margin: 0;
+    font-weight: 600;
+}
+
 .feedback-progress {
     border-inline-start-color: var(--accent);
 }

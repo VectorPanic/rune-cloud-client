@@ -19,6 +19,7 @@ JS_SOURCES=(
     src/view/Changes.js
     src/view/Game.js
     src/game/Game.js
+    src/version/Presentation.js
     src/view/Versions.js
     src/version/Versions.js
     src/view/Confirm.js

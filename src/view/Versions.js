@@ -152,14 +152,14 @@ runeclient.view.Versions.prototype.show = function(versions, preferred, active) 
     this.m_versions = versions;
     this.m_active = active || null;
     var current = this.m_active;
+    var kind = this.m_root.getAttribute("data-kind");
     this.m_root.querySelector("[data-workspace]").hidden = false;
     var select = this.m_root.querySelector("[data-version]");
     select.textContent = "";
     versions.forEach(function(version) {
         var option = document.createElement("option");
         option.value = version.version;
-        option.textContent = version.version + (version.stage ? " · " + version.stage : "") +
-            (version.version === current ? " · Active" : version["published"] ? " · Published" : " · Draft");
+        option.textContent = runeclient.version.Presentation.optionLabel(version, current, kind);
         select.appendChild(option);
     });
     if (versions.some(function(version) { return version.version === preferred; })) select.value = preferred;
@@ -274,18 +274,17 @@ runeclient.view.Versions.prototype.m_editable = function() {
 runeclient.view.Versions.prototype.m_details = function() {
     var selected = this.selected();
     var version = this.m_versions.filter(function(item) { return item.version === selected; })[0];
-    this.m_root.querySelector("[data-upload]").reset();
-    this.m_root.querySelector("[data-upload]").hidden = !version || !!version["published"];
-    this.m_root.querySelector("[data-locked]").hidden = !version || !version["published"];
-    this.m_root.querySelector("[data-upload-fields]").disabled = !this.m_editable();
-    this.m_root.querySelector("[data-active-version]").textContent = this.m_active ? "Active version: " + this.m_active : "No version is active in the current library.";
-    this.m_root.querySelector("[data-publish]").textContent = version && version["published"] ? "Republish version" : "Publish version";
+    var published = Boolean(version && version["published"]);
+    var upload = this.m_root.querySelector("[data-upload]");
+    upload.reset();
+    upload.hidden = !version || published;
+    this.m_root.querySelector("[data-locked]").hidden = !published;
+    this.m_root.querySelector("[data-upload-fields]").disabled = upload.hidden;
+    this.m_root.querySelector("[data-publish]").textContent = published ? "Republish version" : "Publish version";
     this.m_root.setAttribute("data-selected-version", selected);
-    this.m_changes.reset(this.m_root.querySelector("[data-upload]"));
-    this.m_status(version);
-    this.m_stage(version);
-    this.m_next(version);
-    this.m_files(version ? version.files : {});
+    this.m_changes.reset(upload);
+    this.m_summary(version);
+    this.m_files(version && version.files || {});
 };
 
 /**
@@ -299,13 +298,14 @@ runeclient.view.Versions.prototype.m_details = function() {
 runeclient.view.Versions.prototype.m_files = function(files) {
     var list = this.m_root.querySelector("[data-files]");
     list.textContent = "";
-    Object.keys(files).forEach(function(key) {
+    var keys = Object.keys(files);
+    keys.forEach(function(key) {
         var file = files[key];
         var row = document.createElement("li");
         row.textContent = (file.filename || file.path) + " · " + file.size + " bytes";
         list.appendChild(row);
     });
-    if (!Object.keys(files).length) {
+    if (!keys.length) {
         var empty = document.createElement("li");
         empty.textContent = "No files uploaded yet.";
         list.appendChild(empty);
@@ -313,26 +313,32 @@ runeclient.view.Versions.prototype.m_files = function(files) {
 };
 
 /**
- * Shows the selected version status without relying on color alone.
+ * Renders the selected version's publication, file status and guidance together.
  *
- * @param {Object|undefined} version Selected version, or undefined for an empty list.
- *
+ * @param {Object|undefined} version Selected version.
  * @returns {undefined}
  * @private
  */
-runeclient.view.Versions.prototype.m_status = function(version) {
-    var badge = this.m_root.querySelector("[data-version-status]");
-    badge.hidden = !version;
-    if (!version) {
-        badge.textContent = "";
-        return;
-    }
-    var state = version.version === this.m_active ? "active" : version["published"] ? "published" : "draft";
-    badge.className = "status-badge status-" + state;
-    badge.textContent = state === "active" ? "Active" : state === "published" ? "Published" : "Draft";
-    badge.title = state === "active" ? "Distributed in the current library." : state === "published" ?
-        "Published previously; not active in the current library." : "Editable draft; not yet published.";
+runeclient.view.Versions.prototype.m_summary = function(version) {
+    var panel = this.m_root.querySelector("[data-version-summary]");
+    panel.hidden = !version;
+    if (!version) return;
+
+    var summary = runeclient.version.Presentation.create(version, this.m_active, this.m_root.getAttribute("data-kind"));
+    panel.className = "next-step next-" + summary.state;
+    var publication = panel.querySelector("[data-version-status]");
+    publication.className = "status-badge status-" + summary.publication;
+    publication.textContent = summary.publicationLabel;
+    var stage = panel.querySelector("[data-version-stage]");
+    stage.hidden = !summary.stage;
+    stage.className = "status-badge stage-" + summary.stage;
+    stage.textContent = summary.stageLabel;
+    panel.querySelector("[data-active-version]").textContent = summary.liveVersion;
+    panel.querySelector("[data-version-executable]").textContent = summary.hasExecutable ? "Uploaded" : "Missing";
+    panel.querySelector("[data-next-title]").textContent = summary.title;
+    panel.querySelector("[data-next-detail]").textContent = summary.detail;
 };
+
 /**
  * Protects selected upload files before changing the selected version.
  *
@@ -372,52 +378,6 @@ runeclient.view.Versions.prototype.published = function() {
 };
 
 /**
- * Presents the next step using uploaded files rather than local file selections.
- * Icons are optional; final metadata validation belongs to publication in the API.
- *
- * @param {Object|undefined} version Selected version.
- *
- * @returns {undefined}
- * @private
- */
-runeclient.view.Versions.prototype.m_next = function(version) {
-    var panel = this.m_root.querySelector("[data-next-step]");
-    panel.hidden = !version;
-    if (!version) return;
-    var step = this.m_step(version);
-    panel.className = "next-step next-" + step.state;
-    panel.querySelector("[data-next-title]").textContent = step.title;
-    panel.querySelector("[data-next-detail]").textContent = step.detail;
-};
-
-/**
- * Describes file readiness or the selected version's publication state.
- *
- * @param {Object} version Previously loaded API version metadata.
- *
- * @returns {{state: string, title: string, detail: string}}
- * @private
- */
-runeclient.view.Versions.prototype.m_step = function(version) {
-    if (version.version === this.m_active) {
-        return {state: "active", title: "Version is live", detail: "This version is distributed in the current library. Republish to distribute updated metadata."};
-    }
-    if (version["published"]) {
-        return {state: "published", title: "Previously published", detail: "Republish this version to make it active again."};
-    }
-    var game = this.m_root.getAttribute("data-kind") === "games";
-    var files = version.files || {};
-    var executable = game ? !!(files.game && files.game.size > 0) : Array.isArray(files) && files.some(function(file) {
-        return /\.js$/i.test(file.path) && file.size > 0;
-    });
-    if (!executable) {
-        return {state: "upload", title: "Upload JavaScript", detail: "Choose a JavaScript (.js) file below and select Upload files. Choosing a file alone does not upload it."};
-    }
-    return {state: "ready", title: "Ready to publish", detail: "Required files are uploaded. Saved metadata is validated when you publish." +
-        (game && !files.icon ? " A 442 × 884 PNG icon atlas is optional." : "")};
-};
-
-/**
  * Displays validation, network or API errors through the common feedback region.
  *
  * @param {*} error Error to present.
@@ -427,26 +387,4 @@ runeclient.view.Versions.prototype.m_step = function(version) {
  */
 runeclient.view.Versions.prototype.error = function(error, message) {
     this.m_feedback.error(error, message);
-};
-
-/**
- * Shows the selected game's version stage separately from publication status.
- * Screensavers have no stage and never display this badge.
- *
- * @param {Object|undefined} version Selected version metadata.
- *
- * @returns {undefined}
- * @private
- */
-runeclient.view.Versions.prototype.m_stage = function(version) {
-    var badge = this.m_root.querySelector("[data-version-stage]");
-    var stage = version && version.stage;
-    badge.hidden = this.m_root.getAttribute("data-kind") !== "games" || ["alpha", "beta", "gold"].indexOf(stage) === -1;
-    if (badge.hidden) {
-        badge.textContent = "";
-        return;
-    }
-    badge.className = "status-badge stage-" + stage;
-    badge.textContent = stage.charAt(0).toUpperCase() + stage.slice(1);
-    badge.title = "Stage of the selected version.";
 };
