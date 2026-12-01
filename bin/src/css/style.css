@@ -37,7 +37,10 @@
 
 body {
     margin: 0;
-    background: var(--background);
+    background:
+        radial-gradient(ellipse at 16% 0%, #492638, transparent 70%)
+            top / 100% clamp(20rem, 72vh, 48rem) no-repeat,
+        var(--background);
     color: var(--text);
     font: clamp(1rem, .94rem + .25vw, 1.125rem)/1.6 system-ui, sans-serif;
 }
