@@ -379,6 +379,39 @@ input[type=file] {
     gap: .75rem 1.5rem;
 }
 
+.editor-metadata {
+    row-gap: 1.25rem;
+}
+
+.metadata-field label,
+.metadata-group,
+.metadata-group .columns label {
+    margin: 0;
+}
+
+.metadata-group {
+    background: var(--background);
+}
+
+.metadata-group legend {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.metadata-tags {
+    padding-top: .75rem;
+    border-top: 1px solid var(--divider);
+}
+
+.metadata-help {
+    max-width: 62ch;
+    margin: 0 0 .75rem;
+}
+
+.metadata-field .metadata-help {
+    margin: .25rem 0 0;
+}
+
 .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

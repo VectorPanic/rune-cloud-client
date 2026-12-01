@@ -180,7 +180,7 @@ runeclient.view.Game.prototype.read = function() {
     return {
         name: this.m_field("name").value,
         description: this.m_field("description").value,
-        year: this.m_field("year").value === "" ? null : Number(this.m_field("year").value),
+        year: this.m_readReleaseYear(),
         players: players,
         input: inputs,
         modes: modes,
@@ -192,6 +192,18 @@ runeclient.view.Game.prototype.read = function() {
 //------------------------------------------------------------------------------
 // Private prototype methods
 //------------------------------------------------------------------------------
+
+/**
+ * Reads the required release year as a positive whole number.
+ *
+ * @returns {number}
+ * @private
+ */
+runeclient.view.Game.prototype.m_readReleaseYear = function() {
+    var year = Number(this.m_field("year").value);
+    if (year < 1 || year > 65535 || year % 1 !== 0) throw new Error("Enter a valid release year.");
+    return year;
+};
 
 /**
  * Looks up one named control within this editor only.

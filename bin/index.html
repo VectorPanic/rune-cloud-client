@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rune Cloud</title>
-    <link rel="stylesheet" href="src/css/style.css?v=rune-palette-1">
-    <script defer src="src/js/runeclient.js?v=feedback-template-1"></script>
+    <link rel="stylesheet" href="src/css/style.css?v=metadata-year-1">
+    <script defer src="src/js/runeclient.js?v=metadata-year-1"></script>
 </head>
 <body>
     <main data-app>
@@ -70,24 +70,44 @@
             <form hidden data-changes>
                 <p data-unsaved class="unsaved" role="status" hidden>Unsaved changes</p>
                 <fieldset data-fields>
-                    <legend>Metadata</legend>
-                    <div class="metadata-grid">
-                    <label>Name <input name="name" maxlength="255" required></label>
-                    <label>Year <input name="year" type="number" min="0" max="65535" step="1"></label>
-                    <label class="wide">Description <textarea name="description" rows="4"></textarea></label>
-                    <div class="columns wide">
-                        <label>Minimum players <input name="minimum" type="number" min="1" max="255" step="1" required></label>
-                        <label>Maximum players <input name="maximum" type="number" min="1" max="255" step="1" required></label>
-                    </div>
-                    <fieldset><legend>Input</legend>
-                        <label class="check"><input name="keyboard" type="checkbox"> Keyboard</label>
-                        <label class="check"><input name="gamepad" type="checkbox"> Gamepad</label>
-                    </fieldset>
-                    <fieldset><legend>Modes</legend>
-                        <label class="check"><input name="coop" type="checkbox"> Cooperative</label>
-                        <label class="check"><input name="versus" type="checkbox"> Versus</label>
-                    </fieldset>
-                    <div data-tags class="wide"></div>
+                    <legend>Game metadata</legend>
+                    <div class="metadata-grid editor-metadata">
+                        <div class="metadata-field">
+                            <label>Name <input name="name" maxlength="255" required aria-describedby="game-name-help"></label>
+                            <p id="game-name-help" class="hint metadata-help">The title shown on the game tile in Rune OS.</p>
+                        </div>
+                        <div class="metadata-field">
+                            <label>Release year <input name="year" type="number" min="1" max="65535" step="1" required aria-describedby="game-year-help"></label>
+                            <p id="game-year-help" class="hint metadata-help">Required. Rune OS shows the original release year on the game tile.</p>
+                        </div>
+                        <div class="metadata-field wide">
+                            <label>Description <textarea name="description" rows="4" aria-describedby="game-description-help"></textarea></label>
+                            <p id="game-description-help" class="hint metadata-help">Optional. Give the catalog entry a one- or two-sentence summary.</p>
+                        </div>
+                        <fieldset class="metadata-group wide" aria-describedby="game-players-help">
+                            <legend>Players</legend>
+                            <p id="game-players-help" class="hint metadata-help">For a single-player game, set both values to 1.</p>
+                            <div class="columns">
+                                <label>Minimum players <input name="minimum" type="number" min="1" max="255" step="1" required></label>
+                                <label>Maximum players <input name="maximum" type="number" min="1" max="255" step="1" required></label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="metadata-group" aria-describedby="game-input-help">
+                            <legend>Controls</legend>
+                            <p id="game-input-help" class="hint metadata-help">Choose at least one. Rune OS uses these to filter the library.</p>
+                            <label class="check"><input name="keyboard" type="checkbox"> Keyboard</label>
+                            <label class="check"><input name="gamepad" type="checkbox"> Gamepad</label>
+                        </fieldset>
+                        <fieldset class="metadata-group" aria-describedby="game-modes-help">
+                            <legend>Multiplayer modes</legend>
+                            <p id="game-modes-help" class="hint metadata-help">Select the modes your game supports with two or more players.</p>
+                            <label class="check"><input name="coop" type="checkbox"> Cooperative</label>
+                            <label class="check"><input name="versus" type="checkbox"> Versus</label>
+                        </fieldset>
+                        <div class="wide metadata-tags">
+                            <p id="game-tags-help" class="hint metadata-help">Tags and their strengths help Rune OS rank games within categories.</p>
+                            <div data-tags role="group" aria-label="Game tags" aria-describedby="game-tags-help"></div>
+                        </div>
                     </div>
                 </fieldset>
                 <p class="hint">Save updates metadata. Publish a version to distribute changes to Rune OS.</p>
