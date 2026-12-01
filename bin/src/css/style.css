@@ -7,24 +7,48 @@
     font-display: swap;
 }
 
-/* Rune palette matches rune-os Config.DEFAULTS. */
+/* Rune palette and component dimensions. */
 :root {
     color-scheme: dark;
+
+    /* Shell and structural surfaces. */
     --background: #101722;
     --panel: #151c28;
     --surface: #26354a;
     --text: #ffffff;
     --muted: #b4c1d3;
-    --accent: #ff7078;
-    --success: #91e3c3;
     --border: #63758f;
     --divider: #35465e;
-    --focus: #ffffff;
+    --focus: var(--text);
+    --overlay: rgba(0, 0, 0, .7);
+    --id-surface: rgba(99, 117, 143, .12);
+
+    /* State colors used by labels and feedback. */
+    --accent: #ff7078;
+    --success: #91e3c3;
+    --success-surface: rgba(145, 227, 195, .1);
     --danger: #f1afb4;
     --danger-surface: #44282f;
-    --overlay: rgba(0, 0, 0, .7);
-    --radius: .3rem;
+    --warning: #ffda9a;
+    --warning-border: #705934;
+    --warning-surface: #3a3024;
+    --release-text: #c4daf4;
+    --release-surface: #1c3049;
+
+    /* Background motif. */
+    --shell-glow: #492638;
+    --empty-glow: rgba(255, 112, 120, .09);
+    --empty-grid-line: rgba(180, 193, 211, .13);
+    --empty-grid-size: 32px 32px;
+
+    /* Typography and component geometry. */
     --font-heading: "Rune Header", system-ui, sans-serif;
+    --radius: .3rem;
+    --badge-radius: 5px;
+    --badge-padding: 3px 7px;
+    --badge-font-size: .8125rem;
+    --status-panel-padding: 1rem 1.25rem;
+    --status-line-width: 3px;
 }
 
 /* Responsive page and Rune identity. */
@@ -39,7 +63,7 @@
 body {
     margin: 0;
     background:
-        radial-gradient(ellipse at 16% 0%, #492638, transparent 70%)
+        radial-gradient(ellipse at 16% 0%, var(--shell-glow), transparent 70%)
             top / 100% clamp(20rem, 72vh, 48rem) no-repeat,
         var(--background);
     color: var(--text);
@@ -138,10 +162,10 @@ p {
     border-radius: var(--radius);
     background-color: var(--panel);
     background-image:
-        radial-gradient(ellipse at 16% 12%, rgba(255, 112, 120, .09), var(--panel) 68%),
-        linear-gradient(to right, rgba(180, 193, 211, .13) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(180, 193, 211, .13) 1px, transparent 1px);
-    background-size: auto, 32px 32px, 32px 32px;
+        radial-gradient(ellipse at 16% 12%, var(--empty-glow), var(--panel) 68%),
+        linear-gradient(to right, var(--empty-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--empty-grid-line) 1px, transparent 1px);
+    background-size: auto, var(--empty-grid-size), var(--empty-grid-size);
 }
 
 .content-id,
@@ -517,11 +541,11 @@ dialog::backdrop {
     align-self: flex-start;
     width: fit-content;
     max-width: 100%;
-    padding: 3px 7px;
+    padding: var(--badge-padding);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--badge-radius);
     background: var(--panel);
-    font-size: .8125rem;
+    font-size: var(--badge-font-size);
     font-weight: 600;
     line-height: 1.25;
 }
@@ -529,13 +553,13 @@ dialog::backdrop {
 .status-active {
     color: var(--success);
     border-color: var(--success);
-    background: rgba(145, 227, 195, .1);
+    background: var(--success-surface);
 }
 
 .status-published {
-    color: #c4daf4;
+    color: var(--release-text);
     border-color: var(--border);
-    background: #1c3049;
+    background: var(--release-surface);
 }
 
 .status-draft {
@@ -547,9 +571,9 @@ dialog::backdrop {
 .unsaved {
     margin: 0 0 1rem;
     min-height: 0;
-    border-color: #705934;
-    background: #3a3024;
-    color: #ffda9a;
+    border-color: var(--warning-border);
+    background: var(--warning-surface);
+    color: var(--warning);
 }
 
 /* Status panels use the same side accent as Rune OS notices. */
@@ -557,11 +581,11 @@ dialog::backdrop {
 .feedback-progress,
 .feedback-success,
 .feedback-error {
-    padding: 1rem 1.25rem;
+    padding: var(--status-panel-padding);
     margin: 1rem 0;
     background: var(--surface);
     border: 1px solid var(--divider);
-    border-inline-start: 3px solid var(--border);
+    border-inline-start: var(--status-line-width) solid var(--border);
     border-radius: var(--radius);
 }
 
@@ -663,7 +687,7 @@ dialog::backdrop {
 
 .stage-alpha,
 .stage-beta {
-    color: #c4daf4;
+    color: var(--release-text);
 }
 
 .stage-gold {
@@ -680,7 +704,7 @@ dialog::backdrop {
     padding: .2rem .55rem;
     border: 1px solid var(--divider);
     border-radius: var(--radius);
-    background: rgba(99, 117, 143, .12);
+    background: var(--id-surface);
     color: var(--muted);
     font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
     font-size: .8em;
