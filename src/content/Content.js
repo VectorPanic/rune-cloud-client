@@ -61,12 +61,12 @@ runeclient.content.Content = function(api, view, session, confirmation) {
     this.m_confirmation = confirmation;
 
     /**
-     * Prevents duplicate deletion requests.
+     * Serializes changes made from the content list.
      *
      * @type {boolean}
      * @private
      */
-    this.m_deleting = false;
+    this.m_mutating = false;
 };
 
 //------------------------------------------------------------------------------
@@ -84,7 +84,7 @@ runeclient.content.Content = function(api, view, session, confirmation) {
  * @returns {undefined}
  */
 runeclient.content.Content.prototype.bind = function(refresh, edit, versions, create) {
-    this.m_view.bind(refresh, edit, versions, this.remove.bind(this), create);
+    this.m_view.bind(refresh, edit, versions, this.remove.bind(this), create, this.setScreensaverEnabled.bind(this));
 };
 
 /**
@@ -94,7 +94,7 @@ runeclient.content.Content.prototype.bind = function(refresh, edit, versions, cr
  */
 runeclient.content.Content.prototype.clear = function() {
     this.m_request++;
-    this.m_deleting = false;
+    this.m_mutating = false;
     this.m_view.clear();
 };
 
@@ -123,6 +123,33 @@ runeclient.content.Content.prototype.load = function(token) {
         if (request === self.m_request) self.m_view.error(error);
     });
 };
+
+/**
+ * Updates whether Rune OS may start an existing screensaver.
+ *
+ * @param {string} id Owned screensaver identifier.
+ * @param {boolean} enabled New activation state.
+ *
+ * @returns {Promise<undefined>}
+ */
+runeclient.content.Content.prototype.setScreensaverEnabled = function(id, enabled) {
+    var token = this.m_session.get();
+    if (this.m_mutating || !token) return Promise.resolve();
+
+    var request = this.m_request;
+    this.m_mutating = true;
+    this.m_view.busy(true);
+    this.m_view.message(enabled ? "Enabling screensaver…" : "Disabling screensaver…", true);
+
+    return this.m_api.put("screensavers/" + encodeURIComponent(id), token, {"enabled": enabled}).then(function() {
+        if (request === this.m_request) return this.load(token);
+    }.bind(this)).catch(function(error) {
+        if (request !== this.m_request) return;
+        this.m_mutating = false;
+        this.m_view.error(error);
+    }.bind(this));
+};
+
 /**
  * Confirms and permanently deletes an owned game or screensaver.
  *
@@ -132,23 +159,23 @@ runeclient.content.Content.prototype.load = function(token) {
  * @returns {Promise<undefined>}
  */
 runeclient.content.Content.prototype.remove = function(kind, id) {
-    if (this.m_deleting || (kind !== "games" && kind !== "screensavers")) return Promise.resolve();
+    if (this.m_mutating || (kind !== "games" && kind !== "screensavers")) return Promise.resolve();
     var request = this.m_request;
     var self = this;
     var message = "Delete " + (kind === "games" ? "game" : "screensaver") + ' "' + id + '" permanently, including all versions and releases? Existing library downloads may stop working. This cannot be undone.';
     return this.m_confirmation.ask(message).then(function(confirmed) {
-        if (!confirmed || request !== self.m_request || self.m_deleting) return;
-        self.m_deleting = true;
+        if (!confirmed || request !== self.m_request || self.m_mutating) return;
+        self.m_mutating = true;
         self.m_view.busy(true);
         self.m_view.message("Deleting…", true);
         return self.m_api.remove(kind + "/" + encodeURIComponent(id), self.m_session.get()).then(function() {
             if (request !== self.m_request) return;
-            self.m_deleting = false;
+            self.m_mutating = false;
             self.m_view.busy(false);
             return self.load(self.m_session.get());
         }).catch(function(error) {
             if (request !== self.m_request) return;
-            self.m_deleting = false;
+            self.m_mutating = false;
             self.m_view.busy(false);
             self.m_view.error(error);
         });

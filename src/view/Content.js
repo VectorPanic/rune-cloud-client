@@ -51,15 +51,22 @@ runeclient.view.Content = function(root, feedback) {
  * @param {function(string, string): *} remove Deletes an entire owned content item.
  * @param {function(string): *} create Opens registration for a collection.
  *
+ * @param {function(string, boolean): *} setScreensaverEnabled Changes screensaver activation.
+ *
  * @returns {undefined}
  */
-runeclient.view.Content.prototype.bind = function(refresh, edit, versions, remove, create) {
+runeclient.view.Content.prototype.bind = function(refresh, edit, versions, remove, create, setScreensaverEnabled) {
     this.m_root.querySelector("button").addEventListener("click", refresh);
     this.m_root.addEventListener("click", function(event) {
         var creation = event.target.closest("[data-new-content]");
         if (creation) create(creation.getAttribute("data-new-content"));
         var button = event.target.closest("[data-versions]");
         if (button) versions(button.getAttribute("data-kind"), button.getAttribute("data-versions"));
+        var activation = event.target.closest("[data-screensaver-enabled]");
+        if (activation) {
+            setScreensaverEnabled(activation.getAttribute("data-screensaver-enabled"),
+                activation.getAttribute("data-enabled") === "true");
+        }
         var deletion = event.target.closest("[data-delete-content]");
         if (deletion) remove(deletion.getAttribute("data-kind"), deletion.getAttribute("data-delete-content"));
     });
@@ -183,20 +190,20 @@ runeclient.view.Content.prototype.m_card = function(item, kind) {
         badges.appendChild(stage);
     }
     row.appendChild(badges);
-    row.appendChild(this.m_actions(item.id, kind));
+    row.appendChild(this.m_actions(item, kind));
     return row;
 };
 
 /**
  * Declares the available actions and their existing delegated event attributes.
  *
- * @param {string} id Public content identifier.
+ * @param {Object} item Owned content summary.
  * @param {string} kind Games or screensavers collection.
  *
  * @returns {Element}
  * @private
  */
-runeclient.view.Content.prototype.m_actions = function(id, kind) {
+runeclient.view.Content.prototype.m_actions = function(item, kind) {
     var actions = document.createElement("div");
     actions.className = "card-actions";
     var buttons = [
@@ -209,13 +216,35 @@ runeclient.view.Content.prototype.m_actions = function(id, kind) {
         button.type = "button";
         button.textContent = action.label;
         button.className = action.style;
-        button.setAttribute(action.attribute, id);
+        button.setAttribute(action.attribute, item.id);
         button.setAttribute("data-kind", kind);
         actions.appendChild(button);
     });
+    if (kind === "screensavers" && typeof item["enabled"] === "boolean") {
+        actions.insertBefore(this.m_screensaverActivation(item), actions.firstChild);
+    }
     return actions;
 };
 
+
+/**
+ * Offers the opposite activation state for a screensaver.
+ *
+ * @param {Object} item Owned screensaver summary.
+ *
+ * @returns {!HTMLButtonElement}
+ * @private
+ */
+runeclient.view.Content.prototype.m_screensaverActivation = function(item) {
+    var button = /** @type {!HTMLButtonElement} */ (document.createElement("button"));
+    var enabled = !item["enabled"];
+    button.type = "button";
+    button.textContent = enabled ? "Enable screensaver" : "Disable screensaver";
+    button.setAttribute("data-screensaver-enabled", item.id);
+    button.setAttribute("data-enabled", String(enabled));
+    button.title = "Republish the active version after changing this setting to distribute it to Rune OS.";
+    return button;
+};
 
 /**
  * Displays validation, network or API errors through the common feedback region.
